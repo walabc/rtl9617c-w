@@ -164,9 +164,10 @@ jobs:
           grep -q '^CONFIG_PACKAGE_udpxy=y' .config || { echo "udpxy package missing"; exit 1; }
           grep -q '^CONFIG_PACKAGE_luci-app-udpxy=y' .config || { echo "luci-app-udpxy package missing"; exit 1; }
           grep -q '^CONFIG_PACKAGE_luci-i18n-udpxy-zh-cn=y' .config || { echo "luci-i18n-udpxy-zh-cn package missing"; exit 1; }
-          for p in rtl9617c-pe-offload luci-app-rtl9617c-pe luci-app-homeproxy sing-box \
-                   easytier luci-app-easytier luci-app-lucky kmod-nft-fullcone \
-                   kmod-nft-tproxy kmod-tcp-bbr dnsmasq-full odhcp6c; do
+          for p in rtl9617c-pe-offload luci-app-rtl9617c-pe rtl9617c-pon-control luci-app-rtl9617c-pon \
+                   luci-app-homeproxy sing-box easytier luci-app-easytier lucky luci-app-lucky \
+                   rtl9617c-mwan-tcn luci-app-rtl9617c-multiwan luci-i18n-rtl9617c-multiwan-zh-cn omcproxy \
+                   kmod-nft-fullcone kmod-nft-tproxy kmod-tcp-bbr dnsmasq-full odhcp6c; do
             grep -q "^CONFIG_PACKAGE_${p}=y" .config || { echo "MISSING PACKAGE: $p"; exit 1; }
           done
           grep -E 'CONFIG_PACKAGE_(kmod-qca-nss|rtl9617c-fxs)' .config || true
@@ -186,11 +187,15 @@ jobs:
           IMG=$(ls bin/targets/$TARGET_DIR/*-squashfs-sysupgrade.itb 2>/dev/null | head -1)
           [ -n "$IMG" ] || { echo "no sysupgrade image"; exit 1; }
           echo "IMG=$IMG bytes=$(stat -c%s "$IMG")"
-          for p in rtl9617c-pe-offload luci-app-homeproxy sing-box easytier lucky \
+          for p in rtl9617c-pe-offload luci-app-rtl9617c-pe rtl9617c-pon-control luci-app-rtl9617c-pon \
+                   luci-app-homeproxy sing-box easytier luci-app-easytier lucky luci-app-lucky \
+                   rtl9617c-mwan-tcn luci-app-rtl9617c-multiwan luci-i18n-rtl9617c-multiwan-zh-cn omcproxy \
                    kmod-nft-fullcone kmod-tcp-bbr dnsmasq-full luci-i18n-base-zh-cn udpxy \
                    luci-app-udpxy luci-i18n-udpxy-zh-cn; do
             grep -q "^${p} " bin/targets/$TARGET_DIR/*.manifest || echo "WARN: $p missing in manifest"
           done
+          grep -q '^luci-app-rtl9617c-multiwan - 2\.4\.0-r4' bin/targets/$TARGET_DIR/*.manifest || { echo "multiwan v2.4.0-r4 missing in manifest"; grep -E 'multiwan' bin/targets/$TARGET_DIR/*.manifest; exit 1; }
+          echo "multiwan v2.4.0-r4 present in manifest"
           test -f "dl/sing-box-${SINGBOX_VERSION}.tar.gz" || { echo "sing-box ${SINGBOX_VERSION} source not downloaded"; exit 1; }
           grep -q "^sing-box - ${SINGBOX_VERSION}-r" bin/targets/$TARGET_DIR/*.manifest || { echo "manifest sing-box is not ${SINGBOX_VERSION}"; grep -E '^sing-box ' bin/targets/$TARGET_DIR/*.manifest; exit 1; }
           echo "sing-box ${SINGBOX_VERSION} core OK"
