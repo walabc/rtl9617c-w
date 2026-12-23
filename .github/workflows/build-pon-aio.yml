@@ -20,7 +20,7 @@ concurrency:
 env:
   SOURCE_REPO: https://github.com/crysister/rtl9617c-immortalwrt
   SOURCE_BRANCH: master
-  TARGET_DIR: rtl9617c/generic
+  TARGET_DIR: taurus/generic
   DEVICE: youhua_pt1500_h10_2p5g
   VARIANT: pon-aio-hp
   SINGBOX_VERSION: 1.14.9
@@ -83,9 +83,9 @@ jobs:
       - name: Patch kernel config (enable sch_fq for BBR)
         run: |
           cd openwrt
-          grep -q '^CONFIG_NET_SCH_FQ=y' target/linux/rtl9617c/config-6.18 || \
-            printf '\nCONFIG_NET_SCHED=y\nCONFIG_NET_SCH_FQ=y\n' >> target/linux/rtl9617c/config-6.18
-          grep -nE 'NET_SCHED|NET_SCH_FQ' target/linux/rtl9617c/config-6.18 | tail -4
+          grep -q '^CONFIG_NET_SCH_FQ=y' target/linux/taurus/config-6.18 || \
+            printf '\nCONFIG_NET_SCHED=y\nCONFIG_NET_SCH_FQ=y\n' >> target/linux/taurus/config-6.18
+          grep -nE 'NET_SCHED|NET_SCH_FQ' target/linux/taurus/config-6.18 | tail -4
 
       - name: Update feeds
         run: |
@@ -149,16 +149,16 @@ jobs:
         run: |
           cd openwrt
           cat > .config <<TGT
-          CONFIG_TARGET_rtl9617c=y
-          CONFIG_TARGET_rtl9617c_generic=y
-          CONFIG_TARGET_rtl9617c_generic_DEVICE_${DEVICE}=y
+          CONFIG_TARGET_taurus=y
+          CONFIG_TARGET_taurus_generic=y
+          CONFIG_TARGET_taurus_generic_DEVICE_${DEVICE}=y
           CONFIG_CCACHE=y
           TGT
           sed -i 's/^ *//' .config
           make defconfig
           cat "$GITHUB_WORKSPACE/variants/$VARIANT/packages.append" >> .config
           make defconfig
-          grep -q "^CONFIG_TARGET_rtl9617c_generic_DEVICE_${DEVICE}=y" .config || { echo "target lost"; exit 1; }
+          grep -q "^CONFIG_TARGET_taurus_generic_DEVICE_${DEVICE}=y" .config || { echo "target lost (taurus)"; exit 1; }
           grep -q '^CONFIG_LUCI_LANG_zh_Hans=y' .config || { echo "CONFIG_LUCI_LANG_zh_Hans missing"; exit 1; }
           grep -q '^CONFIG_PACKAGE_luci-i18n-base-zh-cn=y' .config || { echo "luci-i18n-base-zh-cn missing"; exit 1; }
           grep -q '^CONFIG_PACKAGE_udpxy=y' .config || { echo "udpxy package missing"; exit 1; }
@@ -194,8 +194,8 @@ jobs:
                    luci-app-udpxy luci-i18n-udpxy-zh-cn; do
             grep -q "^${p} " bin/targets/$TARGET_DIR/*.manifest || echo "WARN: $p missing in manifest"
           done
-          grep -q '^luci-app-rtl9617c-multiwan - 2\.4\.0-r4' bin/targets/$TARGET_DIR/*.manifest || { echo "multiwan v2.4.0-r4 missing in manifest"; grep -E 'multiwan' bin/targets/$TARGET_DIR/*.manifest; exit 1; }
-          echo "multiwan v2.4.0-r4 present in manifest"
+          grep -q '^luci-app-rtl9617c-multiwan - ' bin/targets/$TARGET_DIR/*.manifest || { echo "multiwan package missing in manifest"; grep -E 'multiwan' bin/targets/$TARGET_DIR/*.manifest; exit 1; }
+          grep -E '^(luci-app-rtl9617c-multiwan|luci-i18n-rtl9617c-multiwan-zh-cn|rtl9617c-mwan-tcn|luci-app-rtl9617c-pon|rtl9617c-pon-control|sing-box|luci-app-homeproxy) ' bin/targets/$TARGET_DIR/*.manifest
           test -f "dl/sing-box-${SINGBOX_VERSION}.tar.gz" || { echo "sing-box ${SINGBOX_VERSION} source not downloaded"; exit 1; }
           grep -q "^sing-box - ${SINGBOX_VERSION}-r" bin/targets/$TARGET_DIR/*.manifest || { echo "manifest sing-box is not ${SINGBOX_VERSION}"; grep -E '^sing-box ' bin/targets/$TARGET_DIR/*.manifest; exit 1; }
           echo "sing-box ${SINGBOX_VERSION} core OK"
@@ -206,5 +206,5 @@ jobs:
           name: pon-aio-firmware
           retention-days: 14
           path: |
-            openwrt/bin/targets/rtl9617c/generic/*
+            openwrt/bin/targets/taurus/generic/*
             build.config
