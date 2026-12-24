@@ -108,7 +108,8 @@ jobs:
           git clone --depth 1 -b main https://github.com/walabc/homeproxy-w.git /tmp/homeproxy-fixed
           rm -rf feeds/luci/applications/luci-app-homeproxy
           cp -a /tmp/homeproxy-fixed feeds/luci/applications/luci-app-homeproxy
-          rm -rf feeds/luci/applications/luci-app-homeproxy/.git
+          # keep .git so luci.mk derives the package version from the homeproxy-w commit
+          # (same as the znm2-w build); previously the version fell back to feeds/luci's
           HP=feeds/luci/applications/luci-app-homeproxy
           grep -q 'dns_hijack_wait.sh' "$HP/root/etc/init.d/homeproxy" || { echo "dns hijack fix missing"; exit 1; }
           grep -q 'hysteria_hopping_port' "$HP/root/etc/homeproxy/scripts/update_subscriptions.uc" || { echo "hy2 mport fix missing"; exit 1; }
