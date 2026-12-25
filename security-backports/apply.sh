@@ -36,6 +36,9 @@ sed -i -e 's/^PKG_RELEASE:=3$/PKG_RELEASE:=4/' \
 grep -q 'PKG_SOURCE_VERSION:=e9c33ebee813ec41021537ec912969db541d8665' package/system/procd/Makefile
 
 # --- dropbear: 2026.95 (CVE-2026-146431 ECDSA timing, authorized_keys perms) ---
+# patches from openwrt main (100/130/160/600 rebased upstream, 100 also adds
+# the root authorized_keys permission check)
+cp -a "$SRC/dropbear/patches/." package/network/services/dropbear/patches/
 sed -i -e 's/^PKG_VERSION:=2026.94$/PKG_VERSION:=2026.95/' \
        -e 's/^PKG_RELEASE:=3$/PKG_RELEASE:=2/' \
        -e 's/^PKG_HASH:=.*/PKG_HASH:=931b8ed5e8f5493951af656bf0e52164e7cc49a073f8942fabb580472680ad36/' \
@@ -57,6 +60,7 @@ sed -i -e 's/^PKG_SOURCE_DATE:=.*/PKG_SOURCE_DATE:=2026-12-16/' \
 grep -q 'PKG_SOURCE_VERSION:=56be6cb483d6dc241a46a01b477e45af062123dd' package/libs/ustream-ssl/Makefile
 
 # --- iwinfo: 2026-12-16 (GHSA-43f3-wqwg-9588) ---
+cp -a "$SRC/iwinfo/patches/." package/network/utils/iwinfo/patches/
 sed -i -e 's/^PKG_SOURCE_DATE:=.*/PKG_SOURCE_DATE:=2026-12-16/' \
        -e 's/^PKG_SOURCE_VERSION:=.*/PKG_SOURCE_VERSION:=fddb86425d7ac61b7366a43236647ab7756768cc/' \
        -e 's/^PKG_MIRROR_HASH:=.*/PKG_MIRROR_HASH:=9ceaf9c84fe8fe7baae2ec0e751f9d6bc94e0f3520faae80e2ade1da13bceae9/' \
