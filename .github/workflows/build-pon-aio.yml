@@ -186,10 +186,31 @@ jobs:
 
       - name: Build
         run: |
-          set -eo pipefail
           cd openwrt
           export CCACHE_DIR="$HOME/.ccache"
-          make -j"$(nproc)" V=s 2>&1 | tail -n 200
+          set +e
+          make -j"$(nproc)" V=s > "$RUNNER_TEMP/build.log" 2>&1
+          rc=$?
+          set -e
+          echo "make rc=$rc"
+          if [ "$rc" -ne 0 ]; then
+            echo '=== build failure highlights ==='
+            grep -niE 'failed|error|mismatch|no rule to make' "$RUNNER_TEMP/build.log" | tail -n 80 || true
+            echo '=== build.log tail ==='
+            tail -n 80 "$RUNNER_TEMP/build.log"
+            cp "$RUNNER_TEMP/build.log" "$GITHUB_WORKSPACE/build-failed.log" || true
+            exit "$rc"
+          fi
+          tail -n 30 "$RUNNER_TEMP/build.log"
+
+      - name: Upload failed build log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-failed-log
+          path: build-failed.log
+          retention-days: 3
+          if-no-files-found: ignore
 
       - name: Report images
         run: |
