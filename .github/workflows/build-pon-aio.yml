@@ -8,6 +8,7 @@ on:
       - 'configs/**'
       - 'patches/homeproxy/**'
       - 'variants/pon-aio-hp/**'
+      - 'security-backports/**'
       - '.github/workflows/build-pon-aio.yml'
 
 permissions:
