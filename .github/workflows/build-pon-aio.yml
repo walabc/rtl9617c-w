@@ -87,6 +87,16 @@ jobs:
             printf '\nCONFIG_NET_SCHED=y\nCONFIG_NET_SCH_FQ=y\n' >> target/linux/taurus/config-6.18
           grep -nE 'NET_SCHED|NET_SCH_FQ' target/linux/taurus/config-6.18 | tail -4
 
+      - name: Apply Dec 2026 security backports (dnsmasq/procd/dropbear/odhcpd/ustream-ssl/iwinfo/busybox)
+        run: |
+          cd openwrt
+          sh "$GITHUB_WORKSPACE/security-backports/apply.sh"
+          grep -nE '^PKG_(VERSION|SOURCE_DATE|SOURCE_VERSION|RELEASE):=' \
+            package/system/procd/Makefile package/network/services/dropbear/Makefile \
+            package/network/services/odhcpd/Makefile package/libs/ustream-ssl/Makefile \
+            package/network/utils/iwinfo/Makefile package/network/services/dnsmasq/Makefile \
+            package/utils/busybox/Makefile | tail -20
+
       - name: Update feeds
         run: |
           cd openwrt
