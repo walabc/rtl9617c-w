@@ -12,9 +12,9 @@
 name: Realtek Taurus ImmortalWrt Builder
 
 on:
-  push:
-    branches:
-      - '**'
+  # Fork note (walabc/rtl9617c-w): upstream auto-build on every push is disabled
+  # here; this fork builds via .github/workflows/build-pon-aio.yml instead.
+  # Keep workflow_dispatch for manual use.
   repository_dispatch:
   workflow_dispatch:
     inputs:
